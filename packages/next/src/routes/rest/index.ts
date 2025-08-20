@@ -8,8 +8,8 @@ const handlerBuilder =
   (config: Promise<SanitizedConfig> | SanitizedConfig) =>
   async (
     request: Request,
-    args: {
-      params: Promise<{ slug: string[] }>
+    args?: {
+      params: Promise<{ slug?: string[] }>
     },
   ): Promise<Response> => {
     const awaitedConfig = await config
@@ -30,12 +30,13 @@ const handlerBuilder =
 
     initedOGEndpoint = true
 
-    const awaitedParams = await args.params
+    const awaitedParams = args ? await args.params : undefined
+    const slugArr = awaitedParams?.slug ?? []
 
     const response = await handleEndpoints({
       config,
-      path: awaitedParams
-        ? `${awaitedConfig.routes.api}/${awaitedParams.slug.join('/')}`
+      path: slugArr.length
+        ? `${awaitedConfig.routes.api}/${slugArr.join('/')}`
         : undefined,
       request,
     })
